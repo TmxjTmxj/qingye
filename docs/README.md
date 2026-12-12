@@ -1,6 +1,7 @@
 ﻿# 文档索引
 
 - [当前使用说明](usage.md)
+- [0.17 界面改版](ui-0.17-redesign.md)
 - [0.16 编辑手感与配色](experience-0.16.md)
 - [0.15 收尾与手感](experience-0.15.md)
 - [0.14.1 内存与运行速度实测](performance-0.14.1.md)

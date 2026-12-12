@@ -25,7 +25,7 @@ namespace Qingye.UI
         }
         public static TreeView Create(XElement root,bool json)
         {
-            var budget=new Budget();var tree=new TreeView{BorderThickness=new Thickness(0),Padding=new Thickness(24,20,24,24),FontFamily=new FontFamily("Consolas, Microsoft YaHei UI"),FontSize=14};
+            var budget=new Budget();var tree=new TreeView{BorderThickness=new Thickness(0),Padding=new Thickness(24,20,24,24),FontFamily=Theme.CodeFont,FontSize=13.5};
             tree.SetResourceReference(Control.BackgroundProperty,"SurfaceBrush");tree.SetResourceReference(Control.ForegroundProperty,"TextBrush");
             var item=Node(root,json,json?"根":root.Name.LocalName,0,budget);tree.Items.Add(item);item.IsExpanded=true;
             System.Windows.Automation.AutomationProperties.SetName(tree,json?"JSON 结构":"XML 结构");return tree;

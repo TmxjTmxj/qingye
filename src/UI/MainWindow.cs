@@ -68,7 +68,7 @@ namespace Qingye.UI
         internal void ToggleSearch(){search.ToggleSearch();}
         public int ReplaceAll(string text,string value,bool useRegex,bool matchCase){return search.ReplaceAll(text,value,useRegex,matchCase);}
         internal void ShowGoToLine(){search.ShowGoToLine();}
-        public void ImportWorkspace(string path){workspace.ImportWorkspace(path);sidePanel.Reveal();sidePanel.SetMode(false);sidePanel.RefreshFiles();footer.sessionHint.Text="临时工作区 · 退出即清空";UpdateToolbar();}
+        public void ImportWorkspace(string path){workspace.ImportWorkspace(path);sidePanel.Reveal();sidePanel.SetMode(false);sidePanel.RefreshFiles();footer.SetSessionHint("临时工作区，关闭即清空",false);UpdateToolbar();}
         internal void ClearWorkspace(){workspace.ClearWorkspace();UpdateUsageHint();sidePanel.RefreshFiles();UpdateToolbar();}
         public MainWindow()
         {
@@ -77,8 +77,8 @@ namespace Qingye.UI
             Width=1240;Height=820;Title="轻页";WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
             using(var iconStream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("Qingye.Application.ico")){var decoder=System.Windows.Media.Imaging.BitmapDecoder.Create(iconStream,System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);Icon=decoder.Frames.Last();Icon.Freeze();}
             Theme.Install(this);Theme.Apply(this,Appearance);
-            WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=56,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
-            var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(56)});root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1)});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition());root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(32)});Content=root;
+            WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=Toolbar.BarHeight,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
+            var root=new Grid();root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(Toolbar.BarHeight)});root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1)});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition());root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(Footer.BarHeight)});Content=root;
 
             toolbar=new Toolbar(this);root.Children.Add(toolbar);
             var topLine=Theme.Line();Grid.SetRow(topLine,1);root.Children.Add(topLine);
@@ -107,7 +107,7 @@ namespace Qingye.UI
         internal void UpdateToolbar()
         {
             double width=ActualWidth;toolbar.Resize(width);documentBar.Resize(width);footer.Resize(width);search.RefreshContext();
-            shellWork.Margin=width<620?new Thickness(6,0,6,6):new Thickness(12,0,12,8);
+            shellWork.Margin=new Thickness(0);
             terminalDock.Apply(width,ActualHeight,terminalVisible,sidePanel.ResolveVisible(WorkspaceRoot!=null,width),Appearance);
         }
 

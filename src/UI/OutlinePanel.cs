@@ -36,9 +36,9 @@ namespace Qingye.UI
             grid.Children.Add(list);
             empty.Text = "此文件没有可用大纲";
             empty.FontSize = 12;
-            empty.Margin = new Thickness(14, 14, 10, 0);
+            empty.Margin = new Thickness(14, 12, 12, 0);
             empty.TextWrapping = TextWrapping.Wrap;
-            empty.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+            empty.SetResourceReference(TextBlock.ForegroundProperty, "FaintBrush");
             empty.Visibility = Visibility.Collapsed;
             grid.Children.Add(empty);
             Content = grid;
@@ -52,16 +52,17 @@ namespace Qingye.UI
                 var text = new TextBlock
                 {
                     Text = item.Title,
-                    FontSize = item.Level == 1 ? 13 : 12,
+                    FontSize = 12.5,
                     FontWeight = item.Level == 1 ? FontWeights.SemiBold : FontWeights.Normal,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     ToolTip = item.Title
                 };
+                if (item.Level >= 3) text.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
                 var row = new ListBoxItem
                 {
                     Content = text,
                     Tag = item,
-                    Padding = new Thickness(10 + (item.Level - 1) * 12, 5, 8, 5),
+                    Padding = new Thickness(8 + Math.Min(5, item.Level - 1) * 12, 5, 8, 5),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch
                 };
                 AutomationProperties.SetName(row, item.Title + "，第 " + item.Line + " 行");

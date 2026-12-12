@@ -53,27 +53,16 @@ namespace Qingye.UI
             if(Popup!=null)Popup.Child=null;
             var panel=new StackPanel
             {
-                Margin=new Thickness(18)
+                Margin=new Thickness(20,18,20,16)
             };
-            var outer=new Border
+            var outer=Theme.Popover(new ScrollViewer
             {
-                Child=new ScrollViewer
-                {
-                    Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(360,SystemParameters.WorkArea.Height-82)
-                },
-                Width=392,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(9)
-            };
-            outer.SetResourceReference(Border.BackgroundProperty,"SurfaceBrush");
-            outer.SetResourceReference(Border.BorderBrushProperty,"LineBrush");
-            outer.Effect=new System.Windows.Media.Effects.DropShadowEffect
-            {
-                BlurRadius=18,ShadowDepth=4,Opacity=.13,Color=Colors.Black
-            };
+                Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(360,SystemParameters.WorkArea.Height-96)
+            },344);
             panel.Children.Add(new TextBlock
             {
-                Text="外观与布局",FontSize=20,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,16)
+                Text="外观与布局",FontSize=15,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,2)
             });
-            panel.Children.Add(Theme.Line());
             panel.Children.Add(SectionLabel("主题"));
             var themes=new UniformGrid
             {
@@ -83,95 +72,68 @@ namespace Qingye.UI
             panel.Children.Add(themes);
             foreach(var pair in new[]
             {
-                new[]
-                {
-                    "mint","薄荷","#DDF3E9"
-                },
-                new[]
-                {
-                    "warm","暖白","#F2E8D7"
-                },
-                new[]
-                {
-                    "lilac","浅紫","#E9E2F7"
-                },
-                new[]
-                {
-                    "dark","深色","#1D2421"
-                }
-            }
-            )
+                new[]{"mint","素白"},new[]{"warm","暖纸"},new[]{"lilac","雾紫"},new[]{"dark","夜间"}
+            })
             {
                 string key=pair[0];
+                var colors=Theme.PreviewColors(key);
                 var content=new StackPanel
                 {
-                    Margin=new Thickness(8,8,8,6)
+                    Margin=new Thickness(0)
                 };
-                content.Children.Add(new Border
-                {
-                    Width=54,Height=25,CornerRadius=new CornerRadius(4),Background=Theme.Brush(pair[2]),Margin=new Thickness(0,0,0,8)
-                });
-                content.Children.Add(new TextBlock
-                {
-                    Text=pair[1],FontSize=12,HorizontalAlignment=HorizontalAlignment.Center
-                });
                 var card=new Border
                 {
-                    Child=content,CornerRadius=new CornerRadius(6),BorderThickness=new Thickness(key==Appearance.Theme?1.5:1),Margin=new Thickness(4,0,4,0)
+                    Child=ThemeSwatch(colors),CornerRadius=new CornerRadius(7),BorderThickness=new Thickness(2),Padding=new Thickness(2),Width=68,HorizontalAlignment=HorizontalAlignment.Center
                 };
-                card.SetResourceReference(Border.BorderBrushProperty,key==Appearance.Theme?"AccentBrush":"LineBrush");
+                MarkCard(card,key==Appearance.Theme);
+                content.Children.Add(card);
+                var caption=new TextBlock
+                {
+                    Text=pair[1],FontSize=12,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,6,0,0)
+                };
+                content.Children.Add(caption);
                 themeCards.Add(new KeyValuePair<string,Border>(key,card));
                 var button=Theme.Button(null,"",delegate
                 {
                     owner.SetTheme(key);
-                    foreach(var option in themeCards)
-                    {
-                        option.Value.BorderThickness=new Thickness(option.Key==Appearance.Theme?1.5:1);
-                        option.Value.SetResourceReference(Border.BorderBrushProperty,option.Key==Appearance.Theme?"AccentBrush":"LineBrush");
-                    }
+                    foreach(var option in themeCards)MarkCard(option.Value,option.Key==Appearance.Theme);
                 });
-                button.Content=card;
-                button.Padding=new Thickness(0);
+                button.Content=content;
+                button.Padding=new Thickness(0,2,0,4);
                 button.Margin=new Thickness(0);
-                card.Width=82;
                 button.ToolTip=pair[1]+"主题";
+                System.Windows.Automation.AutomationProperties.SetName(button,pair[1]+"主题");
                 themes.Children.Add(button);
             }
             panel.Children.Add(SectionLabel("强调色"));
             var accents=new StackPanel
             {
-                Orientation=Orientation.Horizontal,Margin=new Thickness(2,0,0,0)
+                Orientation=Orientation.Horizontal,Margin=new Thickness(-4,0,0,0)
             };
             var accentRings=new List<KeyValuePair<string,Border>>();
             panel.Children.Add(accents);
-            foreach(string value in new[]
+            foreach(var pair in new[]
             {
-                "#12846C","#3286E7","#8C59DB","#F19138","#E44C60","#7F8D9B"
-            }
-            )
+                new[]{"","跟随主题"},new[]{"#2B6A55","松绿"},new[]{"#3D5A88","靛蓝"},new[]{"#5A4D96","黛紫"},new[]{"#8A5A2B","赭石"},new[]{"#A23B3B","朱砂"},new[]{"#4A5257","石墨"}
+            })
             {
-                string color=value;
+                string color=pair[0];
+                var fill=new System.Windows.Shapes.Ellipse();
+                if(color=="")fill.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,"AccentBrush");else fill.Fill=Theme.Brush(color);
+                if(color=="")
+                {
+                    var inner=new Grid();inner.Children.Add(fill);
+                    var cut=new System.Windows.Shapes.Ellipse{Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};cut.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,"SurfaceBrush");inner.Children.Add(cut);
+                    fill=null;
+                    var autoRing=new Border{Width=26,Height=26,CornerRadius=new CornerRadius(13),BorderThickness=new Thickness(2),Padding=new Thickness(3),Child=inner};
+                    AddAccent(accents,accentRings,autoRing,color,pair[1]);
+                    continue;
+                }
                 var ring=new Border
                 {
-                    Width=26,Height=26,CornerRadius=new CornerRadius(13),BorderThickness=new Thickness(2),Padding=new Thickness(2),Child=new System.Windows.Shapes.Ellipse
-                    {
-                        Fill=Theme.Brush(color)
-                    }
+                    Width=26,Height=26,CornerRadius=new CornerRadius(13),BorderThickness=new Thickness(2),Padding=new Thickness(3),Child=fill
                 };
-                ring.BorderBrush=Appearance.Accent==color || String.IsNullOrEmpty(Appearance.Accent) && color=="#12846C"?Theme.Brush(color):Brushes.Transparent;
-                accentRings.Add(new KeyValuePair<string,Border>(color,ring));
-                var chip=Theme.Button(null,"",delegate
-                {
-                    Appearance.Accent=color;
-                    owner.ApplyAppearance();
-                    foreach(var option in accentRings)option.Value.BorderBrush=option.Key==color?Theme.Brush(color):Brushes.Transparent;
-                });
-                chip.Content=ring;
-                chip.Width=36;
-                chip.Height=34;
-                chip.Padding=new Thickness(5);
-                chip.ToolTip=color;
-                accents.Children.Add(chip);
+                AddAccent(accents,accentRings,ring,color,pair[1]);
             }
             var custom=Theme.Button("sliders-horizontal","",delegate
             {
@@ -181,94 +143,75 @@ namespace Qingye.UI
                     {
                         Appearance.Accent="#"+dialog.Color.R.ToString("X2")+dialog.Color.G.ToString("X2")+dialog.Color.B.ToString("X2");
                         owner.ApplyAppearance();
+                        foreach(var option in accentRings)MarkRing(option.Value,false);
                     }
                 }
             });
             custom.ToolTip="自定义强调色";
+            custom.Width=32;custom.Height=32;custom.MinHeight=0;
+            Theme.Tint(custom,"MutedBrush");
             accents.Children.Add(custom);
             panel.Children.Add(SectionLabel("布局"));
             var layouts=new UniformGrid
             {
                 Columns=3
             };
-            panel.Children.Add(layouts);
-            var layoutCards=new List<KeyValuePair<string,Border>>();
+            var layoutFrame=new Border{Child=layouts,CornerRadius=new CornerRadius(7),Padding=new Thickness(3)};
+            layoutFrame.SetResourceReference(Border.BackgroundProperty,"PanelBrush");
+            panel.Children.Add(layoutFrame);
+            var layoutButtons=new List<KeyValuePair<string,Button>>();
             foreach(var pair in new[]
             {
-                new[]
-                {
-                    "single","一栏","panel-left"
-                },
-                new[]
-                {
-                    "compare","对照","columns-2"
-                },
-                new[]
-                {
-                    "preview","预览","panel-right"
-                }
-            }
-            )
+                new[]{"single","一栏","panel-left"},new[]{"compare","对照","columns-2"},new[]{"preview","预览","panel-right"}
+            })
             {
                 string key=pair[0];
-                var content=new StackPanel
-                {
-                    Margin=new Thickness(10,10,10,7)
-                };
-                var icon=Theme.Icon(pair[2],30);
-                icon.HorizontalAlignment=HorizontalAlignment.Center;
-                icon.SetResourceReference(Control.ForegroundProperty,"MutedBrush");
+                var content=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center};
+                var icon=Theme.Icon(pair[2],15);
+                icon.Margin=new Thickness(0,0,7,0);
                 content.Children.Add(icon);
-                content.Children.Add(new TextBlock
-                {
-                    Text=pair[1],FontSize=12,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,7,0,0)
-                });
-                var card=new Border
-                {
-                    Child=content,CornerRadius=new CornerRadius(6),BorderThickness=new Thickness(Appearance.Layout==key?1.5:1),Margin=new Thickness(4,0,4,0)
-                };
-                card.SetResourceReference(Border.BorderBrushProperty,Appearance.Layout==key?"AccentBrush":"LineBrush");
-                layoutCards.Add(new KeyValuePair<string,Border>(key,card));
-                var button=Theme.Button(null,"",delegate
+                content.Children.Add(new TextBlock{Text=pair[1],VerticalAlignment=VerticalAlignment.Center});
+                Button button=null;
+                button=Theme.Button(null,"",delegate
                 {
                     owner.SetLayout(key);
-                    foreach(var option in layoutCards)
-                    {
-                        option.Value.BorderThickness=new Thickness(option.Key==Appearance.Layout?1.5:1);
-                        option.Value.SetResourceReference(Border.BorderBrushProperty,option.Key==Appearance.Layout?"AccentBrush":"LineBrush");
-                    }
+                    foreach(var option in layoutButtons)MarkLayout(option.Value,option.Key==Appearance.Layout);
                 });
-                button.Content=card;
-                button.Padding=new Thickness(0);
-                button.Margin=new Thickness(0);
-                card.Width=106;
+                button.Content=content;
+                button.SetResourceReference(FrameworkElement.StyleProperty,"PillButton");
+                button.Height=30;button.Margin=new Thickness(0);
+                button.ToolTip=pair[1]+"布局";
+                MarkLayout(button,Appearance.Layout==key);
+                layoutButtons.Add(new KeyValuePair<string,Button>(key,button));
                 layouts.Children.Add(button);
             }
             var advanced=new StackPanel
             {
-                Margin=new Thickness(0,10,0,0)
+                Margin=new Thickness(0,4,0,0)
             };
             var fontLine=new DockPanel
             {
-                Margin=new Thickness(0,0,0,8)
+                Margin=new Thickness(0,2,0,4)
             };
             fontLine.Children.Add(new TextBlock
             {
-                Text="字号",VerticalAlignment=VerticalAlignment.Center,Width=42
+                Text="字号",VerticalAlignment=VerticalAlignment.Center,Width=44
             });
-            var slider=new Slider
-            {
-                Minimum=10,Maximum=40,Value=Appearance.FontSize,Width=208,TickFrequency=1,IsSnapToTickEnabled=true
-            };
-            fontLine.Children.Add(slider);
             var sizeLabel=new TextBlock
             {
-                Text=Appearance.FontSize.ToString("0"),Margin=new Thickness(10,0,0,0)
+                Text=Appearance.FontSize.ToString("0"),Width=26,TextAlignment=TextAlignment.Right,VerticalAlignment=VerticalAlignment.Center
             };
+            sizeLabel.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");
+            DockPanel.SetDock(sizeLabel,Dock.Right);
             fontLine.Children.Add(sizeLabel);
+            var slider=new Slider
+            {
+                Minimum=10,Maximum=40,Value=Appearance.FontSize,TickFrequency=1,IsSnapToTickEnabled=true,VerticalAlignment=VerticalAlignment.Center
+            };
+            fontLine.Children.Add(slider);
             var fontPreview=new TextBlock
             {
-                Text="Aa 中文代码 0123 ()[]",FontSize=Appearance.FontSize,FontFamily=EditorFonts.Compose(Appearance.FontFamily),Margin=new Thickness(42,2,0,8),TextTrimming=TextTrimming.CharacterEllipsis
+                Text="Aa 中文代码 0123 ()[]",FontSize=Appearance.FontSize,FontFamily=EditorFonts.Compose(Appearance.FontFamily),Margin=new Thickness(0,8,0,8),TextTrimming=TextTrimming.CharacterEllipsis
             };
             fontPreview.SetResourceReference(TextBlock.ForegroundProperty,"TextBrush");
             slider.ValueChanged+=delegate
@@ -279,13 +222,9 @@ namespace Qingye.UI
                 owner.ApplyAppearance();
             };
             advanced.Children.Add(fontLine);
-            var zoomHint=new TextBlock
-            {
-                Text="Ctrl+滚轮 / Ctrl+= / Ctrl+- 缩放编辑字号，Ctrl+0 重置",FontSize=11,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(42,0,0,8)
-            };
-            zoomHint.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");
+            var zoomHint=Theme.Caption("Ctrl+滚轮、Ctrl+= 与 Ctrl+- 临时缩放，Ctrl+0 重置","FaintBrush",11.5);
+            zoomHint.Margin=new Thickness(44,0,0,10);
             advanced.Children.Add(zoomHint);
-            advanced.Children.Add(Theme.Button(null,"重置字号缩放（100%）",delegate{owner.ResetTextZoom();}));
             var automatic=new CheckBox
             {
                 Content="按文件类型设置字体与换行",IsChecked=Appearance.FileAwareDefaults
@@ -295,7 +234,7 @@ namespace Qingye.UI
             if(!String.IsNullOrEmpty(Appearance.FontFamily) && !fontChoices.Contains(Appearance.FontFamily))fontChoices.Insert(0,Appearance.FontFamily);
             var fonts=new ComboBox
             {
-                ItemsSource=fontChoices,SelectedItem=Appearance.FontFamily,Margin=new Thickness(0,0,0,6)
+                ItemsSource=fontChoices,SelectedItem=Appearance.FontFamily,Margin=new Thickness(25,4,0,0)
             };
             fonts.SelectionChanged+=delegate
             {
@@ -304,6 +243,7 @@ namespace Qingye.UI
                 owner.ApplyAppearance();
             };
             advanced.Children.Add(fonts);
+            fontPreview.Margin=new Thickness(25,8,0,6);
             advanced.Children.Add(fontPreview);
             var wrap=new CheckBox
             {
@@ -349,43 +289,80 @@ namespace Qingye.UI
                 }
             };
             advanced.Children.Add(remember);
-            advanced.Children.Add(Theme.Button(null,"恢复默认布局",delegate
+            var resets=new WrapPanel{Margin=new Thickness(-6,8,0,0)};
+            var resetZoom=Theme.Button(null,"重置字号缩放",delegate{owner.ResetTextZoom();});
+            var resetLayout=Theme.Button(null,"恢复默认布局",delegate
             {
                 Appearance.EditorRatio=.54;
                 Appearance.PreviewRatio=.48;
                 Appearance.EditorsVertical=true;
                 Appearance.PreviewPosition="right";
                 owner.SetLayout("single");
-            }
-            ));
+                foreach(var option in layoutButtons)MarkLayout(option.Value,option.Key==Appearance.Layout);
+            });
+            foreach(var reset in new[]{resetZoom,resetLayout}){reset.SetResourceReference(Control.ForegroundProperty,"AccentBrush");reset.Padding=new Thickness(6,4,6,4);reset.MinHeight=0;resets.Children.Add(reset);}
+            advanced.Children.Add(resets);
+            var divider=Theme.Line();divider.Margin=new Thickness(0,16,0,4);
+            panel.Children.Add(divider);
             panel.Children.Add(new Expander
             {
-                Header="阅读设置",Content=advanced,Margin=new Thickness(4,16,4,12)
+                Header="阅读设置",Content=advanced,Margin=new Thickness(0,0,0,0)
             });
-            panel.Children.Add(Theme.Button(null,"本地记录与恢复…",()=>{Close();owner.ShowPrivacySettings();}));
-            panel.Children.Add(Theme.Button(null,"命令面板  Ctrl+Shift+P",()=>{Close();owner.ShowCommands();}));
-            panel.Children.Add(Theme.Line());
-            var help=new StackPanel
+            var divider2=Theme.Line();divider2.Margin=new Thickness(0,4,0,8);
+            panel.Children.Add(divider2);
+            foreach(var link in new[]{Theme.Button(null,"本地记录与恢复…",()=>{Close();owner.ShowPrivacySettings();}),Theme.Button(null,"命令面板  Ctrl+Shift+P",()=>{Close();owner.ShowCommands();})})
             {
-                Orientation=Orientation.Horizontal,Margin=new Thickness(4,12,0,0)
-            };
-            help.Children.Add(Theme.Icon("grip-vertical",16));
-            help.Children.Add(new TextBlock
-            {
-                Text="拖动标题调整位置",FontSize=12,Margin=new Thickness(8,0,0,0)
-            });
+                link.HorizontalAlignment=HorizontalAlignment.Stretch;link.HorizontalContentAlignment=HorizontalAlignment.Left;link.Margin=new Thickness(-8,0,-8,0);link.Padding=new Thickness(8,6,8,6);
+                var label=((StackPanel)link.Content);label.HorizontalAlignment=HorizontalAlignment.Left;
+                panel.Children.Add(link);
+            }
+            var help=Theme.Caption("在对照布局中，拖动栏目标题即可调整位置。","FaintBrush",11.5);
+            help.Margin=new Thickness(0,8,0,0);
             panel.Children.Add(help);
             Content=outer;
             Popup=new Popup
             {
-                Child=this,PlacementTarget=owner,Placement=PlacementMode.Relative,HorizontalOffset=Math.Max(8,owner.ActualWidth-408),VerticalOffset=44,StaysOpen=false,AllowsTransparency=true,IsOpen=true
+                Child=this,PlacementTarget=owner,Placement=PlacementMode.Relative,HorizontalOffset=Math.Max(4,owner.ActualWidth-388),VerticalOffset=Toolbar.BarHeight-4,StaysOpen=false,AllowsTransparency=true,PopupAnimation=PopupAnimation.Fade,IsOpen=true
             };
+        }
+        void AddAccent(StackPanel host,List<KeyValuePair<string,Border>> rings,Border ring,string color,string name)
+        {
+            bool current=Appearance.Accent==color || String.IsNullOrEmpty(Appearance.Accent) && color=="";
+            MarkRing(ring,current);
+            rings.Add(new KeyValuePair<string,Border>(color,ring));
+            var chip=Theme.Button(null,"",delegate
+            {
+                Appearance.Accent=color;
+                owner.ApplyAppearance();
+                foreach(var option in rings)MarkRing(option.Value,option.Key==color);
+            });
+            chip.Content=ring;
+            chip.Width=34;chip.Height=34;chip.MinHeight=0;
+            chip.Padding=new Thickness(0);
+            chip.ToolTip=name;
+            System.Windows.Automation.AutomationProperties.SetName(chip,name);
+            host.Children.Add(chip);
+        }
+        static void MarkRing(Border ring,bool selected){if(selected)ring.SetResourceReference(Border.BorderBrushProperty,"TextBrush");else ring.BorderBrush=Brushes.Transparent;}
+        static void MarkCard(Border card,bool selected){if(selected)card.SetResourceReference(Border.BorderBrushProperty,"AccentBrush");else card.BorderBrush=Brushes.Transparent;}
+        static void MarkLayout(Button button,bool selected){button.Tag=selected?"selected":null;}
+        // A miniature of the window in that theme: frame strip, page with two text lines, accent mark.
+        static FrameworkElement ThemeSwatch(string[] colors)
+        {
+            var page=new Border{Height=42,CornerRadius=new CornerRadius(4),BorderThickness=new Thickness(1),BorderBrush=Theme.Brush(colors[4]),Background=Theme.Brush(colors[1]),ClipToBounds=true};
+            var grid=new Grid();grid.RowDefinitions.Add(new RowDefinition{Height=new GridLength(10)});grid.RowDefinitions.Add(new RowDefinition());page.Child=grid;
+            var frame=new Border{Background=Theme.Brush(colors[0]),CornerRadius=new CornerRadius(3,3,0,0)};grid.Children.Add(frame);
+            var lines=new StackPanel{Margin=new Thickness(7,6,7,0)};Grid.SetRow(lines,1);grid.Children.Add(lines);
+            lines.Children.Add(new Border{Height=3,Width=30,HorizontalAlignment=HorizontalAlignment.Left,CornerRadius=new CornerRadius(1.5),Background=Theme.Brush(colors[3]),Margin=new Thickness(0,0,0,4)});
+            lines.Children.Add(new Border{Height=3,Width=40,HorizontalAlignment=HorizontalAlignment.Left,CornerRadius=new CornerRadius(1.5),Background=Theme.Brush(colors[3]),Opacity=.35,Margin=new Thickness(0,0,0,4)});
+            lines.Children.Add(new Border{Height=3,Width=16,HorizontalAlignment=HorizontalAlignment.Left,CornerRadius=new CornerRadius(1.5),Background=Theme.Brush(colors[2])});
+            return page;
         }
         TextBlock SectionLabel(string text)
         {
             var label=new TextBlock
             {
-                Text=text,FontSize=13,FontWeight=FontWeights.Medium,Margin=new Thickness(4,16,0,9)
+                Text=text,FontSize=12,Margin=new Thickness(0,16,0,8)
             };
             label.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");
             return label;

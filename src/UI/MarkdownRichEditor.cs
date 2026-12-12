@@ -43,7 +43,7 @@ namespace Qingye.UI
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition());
 
-            var bar = new Border { Padding = new Thickness(10, 5, 10, 5), BorderThickness = new Thickness(0, 0, 0, 1) };
+            var bar = new Border { Padding = new Thickness(10, 4, 10, 4), BorderThickness = new Thickness(0, 0, 0, 1) };
             bar.SetResourceReference(Border.BackgroundProperty, "PanelBrush");
             bar.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
             tools.VerticalAlignment = VerticalAlignment.Center;
@@ -95,10 +95,11 @@ namespace Qingye.UI
         void AddTool(string label, string tip, Action action, Action<Button> style)
         {
             var button = Theme.Button(null, label, action);
-            button.MinHeight = 28;
-            button.Padding = new Thickness(8, 3, 8, 3);
-            button.Margin = new Thickness(2, 2, 2, 2);
-            button.FontSize = 12;
+            button.MinHeight = 0;
+            button.Height = 28;
+            button.Padding = new Thickness(9, 0, 9, 0);
+            button.Margin = new Thickness(1, 0, 1, 0);
+            button.FontSize = 12.5;
             button.ToolTip = tip;
             System.Windows.Automation.AutomationProperties.SetName(button, tip);
             if (style != null) style(button);

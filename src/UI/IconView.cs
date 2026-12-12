@@ -39,9 +39,11 @@ namespace Qingye.UI
                 }
             }
         }
+        // Foreground does not affect render by default; hover tints (e.g. the close button) need a repaint.
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e){base.OnPropertyChanged(e);if(e.Property==ForegroundProperty)InvalidateVisual();}
         protected override void OnRender(DrawingContext drawing)
         {
-            base.OnRender(drawing);var pen=new Pen(Foreground,1.8){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round,LineJoin=PenLineJoin.Round};drawing.PushTransform(new ScaleTransform(ActualWidth/24,ActualHeight/24));drawing.DrawGeometry(null,pen,geometry);drawing.Pop();
+            base.OnRender(drawing);double scale=Math.Max(1,ActualWidth)/24;var pen=new Pen(Foreground,(ActualWidth<=18?1.35:1.5)/scale){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round,LineJoin=PenLineJoin.Round};drawing.PushTransform(new ScaleTransform(ActualWidth/24,ActualHeight/24));drawing.DrawGeometry(null,pen,geometry);drawing.Pop();
         }
     }
 }

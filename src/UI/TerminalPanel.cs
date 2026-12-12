@@ -34,14 +34,15 @@ namespace Qingye.UI
         {
             this.owner=owner;HorizontalContentAlignment=HorizontalAlignment.Stretch;VerticalContentAlignment=VerticalAlignment.Stretch;
             var root=new DockPanel();root.SetResourceReference(Panel.BackgroundProperty,"SurfaceBrush");
-            var header=new DockPanel{Margin=new Thickness(12,4,8,4)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
-            var title=new TextBlock{Text="终端",FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,14,0)};title.SetResourceReference(TextBlock.ForegroundProperty,"AccentBrush");header.Children.Add(title);
+            var header=new DockPanel{Margin=new Thickness(14,0,6,0),Height=34};var headerFrame=new Border{Child=header,BorderThickness=new Thickness(0,0,0,1)};headerFrame.SetResourceReference(Border.BorderBrushProperty,"LineBrush");headerFrame.SetResourceReference(Border.BackgroundProperty,"PanelBrush");DockPanel.SetDock(headerFrame,Dock.Top);root.Children.Add(headerFrame);
+            var title=new TextBlock{Text="终端",FontWeight=FontWeights.SemiBold,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,12,0)};title.SetResourceReference(TextBlock.ForegroundProperty,"TextBrush");header.Children.Add(title);
             var tools=new StackPanel{Orientation=Orientation.Horizontal};DockPanel.SetDock(tools,Dock.Right);header.Children.Add(tools);
             var actions=Theme.Button("ellipsis","",delegate{});actions.ToolTip="终端操作与位置";actions.Click+=delegate{ShowMenu(actions);};tools.Children.Add(actions);
             var find=Theme.Button("search","",Find);find.ToolTip="查找终端输出  Ctrl+F";tools.Children.Add(find);var bottom=Theme.Button("chevron-down","",Bottom);bottom.ToolTip="回到最新输出";tools.Children.Add(bottom);
             var restart=Theme.Button("rotate-cw","",Start);restart.ToolTip="启动或复用 CMD（不会新建标签）";tools.Children.Add(restart);
             var hide=Theme.Button("x","",owner.ToggleTerminal);hide.ToolTip="收起终端  Ctrl+`（会话继续）";tools.Children.Add(hide);
-            status=new TextBlock{Text="CMD · 按需启动",FontSize=11,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};status.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");header.Children.Add(status);
+            foreach(var tool in tools.Children.OfType<Button>()){tool.Width=28;tool.Height=26;tool.MinHeight=0;Theme.Tint(tool,"MutedBrush");}
+            status=new TextBlock{Text="CMD · 按需启动",FontSize=12,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};status.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");header.Children.Add(status);
             root.Children.Add(surface);Content=root;
             IsVisibleChanged+=delegate{visible=IsVisible;if(visible)Dispatcher.BeginInvoke(new Action(FocusInput));else Post(new{type="hidden"});};
         }

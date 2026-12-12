@@ -21,7 +21,25 @@ namespace Qingye.UI
         public Document BoundDocument { get; private set; }
         public string PaneId { get; private set; }
         public event Action<EditorPane> Activated;
-        readonly TextBlock emptyHint=new TextBlock{Text="打开一份文件，即刻开始\n\n拖入文件，或按 Ctrl+O 打开\nCtrl+P 快速打开  ·  Ctrl+Shift+P 查找操作\n也可以直接在这里输入",FontSize=15,TextWrapping=TextWrapping.Wrap,LineHeight=28,Margin=new Thickness(32,72,32,0),VerticalAlignment=VerticalAlignment.Top,IsHitTestVisible=false};
+        readonly FrameworkElement emptyHint=EmptyState();
+        // Blank-document invitation: one sentence, three keys, and what happens on close.
+        static FrameworkElement EmptyState()
+        {
+            var panel=new StackPanel{Margin=new Thickness(56,80,32,0),VerticalAlignment=VerticalAlignment.Top,HorizontalAlignment=HorizontalAlignment.Left,IsHitTestVisible=false,MaxWidth=520};
+            var title=new TextBlock{Text="打开一份文件，或直接开始输入",FontSize=21,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,22)};
+            title.SetResourceReference(TextBlock.ForegroundProperty,"TextBrush");panel.Children.Add(title);
+            var keys=new Grid();keys.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});keys.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+            string[][] rows={new[]{"Ctrl+O","打开文件"},new[]{"Ctrl+P","快速打开"},new[]{"Ctrl+Shift+P","全部命令"}};
+            for(int i=0;i<rows.Length;i++)
+            {
+                keys.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+                var key=Theme.Key(rows[i][0]);key.Margin=new Thickness(0,0,16,10);Grid.SetRow(key,i);keys.Children.Add(key);
+                var label=Theme.Caption(rows[i][1],"MutedBrush",14);label.VerticalAlignment=VerticalAlignment.Center;label.Margin=new Thickness(0,0,0,10);Grid.SetRow(label,i);Grid.SetColumn(label,1);keys.Children.Add(label);
+            }
+            panel.Children.Add(keys);
+            var note=Theme.Caption("也可以把文件直接拖进窗口。关闭窗口后，本次打开的文件列表不会保留。","FaintBrush",12.5);note.Margin=new Thickness(0,18,0,0);panel.Children.Add(note);
+            return panel;
+        }
         string appliedFamily,appliedTheme,appliedAccent;
         readonly TextBlock title;
         readonly TextBlock language;
@@ -34,12 +52,12 @@ namespace Qingye.UI
         public EditorPane(string paneId,Dictionary<Document,TextDocument> shared,Action onChanged,Action<string> placement,bool deferEditor=false)
         {
             PaneId=paneId;buffers=shared;changed=onChanged;BorderThickness=new Thickness(0);SetResourceReference(BorderBrushProperty,"LineBrush");SetResourceReference(BackgroundProperty,"SurfaceBrush");
-            grid=new Grid();headerRow=new RowDefinition{Height=new GridLength(40)};grid.RowDefinitions.Add(headerRow);grid.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});grid.RowDefinitions.Add(new RowDefinition());Child=grid;
+            grid=new Grid();headerRow=new RowDefinition{Height=new GridLength(36)};grid.RowDefinitions.Add(headerRow);grid.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});grid.RowDefinitions.Add(new RowDefinition());Child=grid;
             var header=new DockPanel{LastChildFill=true,Margin=new Thickness(10,0,6,0),Tag=paneId};Grid.SetRow(header,0);grid.Children.Add(header);
             headerElement=header;
-            var grip=Theme.Icon("\uE784",16);grip.Margin=new Thickness(2,0,11,0);grip.SetResourceReference(Control.ForegroundProperty,"MutedBrush");header.Children.Add(grip);
+            var grip=Theme.Icon("\uE784",14);grip.Margin=new Thickness(0,0,8,0);grip.SetResourceReference(Control.ForegroundProperty,"FaintBrush");header.Children.Add(grip);
             header.Children.Add(fileSymbol);
-            var menu=Theme.Button("\uE712","",delegate{});menu.Padding=new Thickness(8,5,8,5);DockPanel.SetDock(menu,Dock.Right);header.Children.Add(menu);
+            var menu=Theme.Button("\uE712","",delegate{});menu.Width=28;menu.Height=26;menu.MinHeight=0;Theme.Tint(menu,"MutedBrush");DockPanel.SetDock(menu,Dock.Right);header.Children.Add(menu);
             var context=new ContextMenu();context.Items.Add(Theme.Menu("代码上下排列",delegate{placement("vertical");}));context.Items.Add(Theme.Menu("代码左右排列",delegate{placement("horizontal");}));context.Items.Add(Theme.Menu("交换两个文件",delegate{placement("swap");}));context.Items.Add(Theme.Menu("只保留一栏",delegate{placement("single");}));menu.Click+=delegate{context.PlacementTarget=menu;context.IsOpen=true;};
             language=new TextBlock{FontSize=11,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(12,0,0,0)};language.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");DockPanel.SetDock(language,Dock.Right);header.Children.Add(language);
             title=new TextBlock{Text="未命名",VerticalAlignment=VerticalAlignment.Center,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis};header.Children.Add(title);
@@ -54,11 +72,11 @@ namespace Qingye.UI
         {
             if(editor!=null)return;
             editor=new TextEditor{FontSize=15,ShowLineNumbers=true,WordWrap=true,Padding=new Thickness(16,12,16,10),HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
-            Editor.SetResourceReference(Control.BackgroundProperty,"SurfaceBrush");Editor.SetResourceReference(Control.ForegroundProperty,"TextBrush");Editor.SetResourceReference(TextEditor.LineNumbersForegroundProperty,"MutedBrush");
+            Editor.SetResourceReference(Control.BackgroundProperty,"SurfaceBrush");Editor.SetResourceReference(Control.ForegroundProperty,"TextBrush");Editor.SetResourceReference(TextEditor.LineNumbersForegroundProperty,"FaintBrush");
             Editor.Options.EnableHyperlinks=false;Editor.Options.EnableEmailHyperlinks=false;Editor.Options.IndentationSize=4;Editor.Options.ConvertTabsToSpaces=false;
             Editor.TextArea.SelectionCornerRadius=2;Editor.TextArea.Caret.PositionChanged+=delegate{if(Activated!=null && Editor.IsKeyboardFocusWithin)Activated(this);};
             Editor.TextArea.SelectionChanged+=delegate{if(Activated!=null && Editor.IsKeyboardFocusWithin)Activated(this);};
-            Editor.GotKeyboardFocus+=delegate{if(Activated!=null)Activated(this);};Grid.SetRow(Editor,2);grid.Children.Add(Editor);emptyHint.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");Grid.SetRow(emptyHint,2);grid.Children.Add(emptyHint);
+            Editor.GotKeyboardFocus+=delegate{if(Activated!=null)Activated(this);};Grid.SetRow(Editor,2);grid.Children.Add(Editor);Grid.SetRow(emptyHint,2);grid.Children.Add(emptyHint);
             WheelScroll.Attach(Editor);
             CodeEditing.Attach(Editor);
             Editor.TextArea.PreviewMouseWheel+=delegate(object sender,MouseWheelEventArgs e)
@@ -81,7 +99,7 @@ namespace Qingye.UI
             }
             Editor.Document=buffer;Editor.IsReadOnly=doc.IsReadOnly;UpdateTitle();UpdateEmptyHint();
             string extension=FilePresentation.Extension(doc);
-            string icon=FilePresentation.For(doc).Icon;if(displayedIcon!=icon){fileSymbol.Content=new IconView(icon,18){Foreground=Theme.Brush("#55776A")};displayedIcon=icon;}
+            string icon=FilePresentation.For(doc).Icon;if(displayedIcon!=icon){var symbol=new IconView(icon,15);symbol.SetResourceReference(Control.ForegroundProperty,"MutedBrush");fileSymbol.Content=symbol;displayedIcon=icon;}
             Editor.SyntaxHighlighting=doc.ByteLength>20L*1024*1024 || doc.Kind!=DocumentKind.Text?null:SyntaxDefinition.For(extension);
             SyntaxDefinition.UseTheme(Editor.SyntaxHighlighting);
             CodeEditing.Configure(Editor,extension);
@@ -99,11 +117,22 @@ namespace Qingye.UI
             if(appliedFamily!=family){Editor.FontFamily=EditorFonts.Compose(family);appliedFamily=family;redraw=true;}
             Editor.FontSize=(settings.FontSize+(prose?1:0))*Zoom;
             Editor.WordWrap=(settings.FileAwareDefaults?prose:settings.Wrap) && (BoundDocument==null || BoundDocument.ByteLength<=20L*1024*1024 && (Editor.Document.TextLength<65536 || Editor.Document.GetText(0,65536).IndexOf('\n')>=0));Editor.ShowLineNumbers=settings.LineNumbers && !prose;
-            Editor.Padding=prose?new Thickness(32,24,32,24):new Thickness(20,18,20,18);
+            Editor.Padding=prose?new Thickness(28,24,28,24):new Thickness(8,14,16,14);StyleMargins();
             Editor.TextArea.TextView.CurrentLineBackground=TryFindResource("EditorLineHighlight") as System.Windows.Media.Brush;
-            Editor.TextArea.SelectionBrush=TryFindResource("HoverBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Transparent;
-            Editor.TextArea.SelectionForeground=TryFindResource("TextBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Transparent;
+            Editor.TextArea.SelectionBrush=TryFindResource("SelectionBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Transparent;
+            Editor.TextArea.SelectionForeground=null;Editor.TextArea.SelectionBorder=null;
+            Editor.TextArea.TextView.CurrentLineBorder=new System.Windows.Media.Pen(System.Windows.Media.Brushes.Transparent,0);
+            Editor.TextArea.Caret.CaretBrush=TryFindResource("AccentBrush") as System.Windows.Media.Brush;
             if(redraw)Editor.TextArea.TextView.Redraw();
+        }
+        // Line numbers sit in a quiet gutter: no dotted rule, a little air before the text.
+        void StyleMargins()
+        {
+            foreach(var margin in Editor.TextArea.LeftMargins)
+            {
+                var rule=margin as System.Windows.Shapes.Line;if(rule!=null){rule.Stroke=System.Windows.Media.Brushes.Transparent;rule.Margin=new Thickness(0,0,10,0);}
+                var numbers=margin as ICSharpCode.AvalonEdit.Editing.LineNumberMargin;if(numbers!=null)numbers.Margin=new Thickness(6,0,4,0);
+            }
         }
         public void ShowHeader(bool visible){headerRow.Height=new GridLength(visible?40:0);headerElement.Visibility=headerLine.Visibility=visible?Visibility.Visible:Visibility.Collapsed;}
     }

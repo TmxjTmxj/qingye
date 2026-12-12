@@ -16,11 +16,13 @@ using Qingye.Core;
 
 namespace Qingye.UI
 {
+    // Open files of this window. Flat tabs on the frame tone; the current one is cut
+    // from the page itself, with a 2px accent edge on top and hairlines at its sides.
     internal sealed class TabStrip : UserControl
     {
         readonly MainWindow owner;
         readonly Dictionary<Document,Button> selectors=new Dictionary<Document,Button>();
-        readonly Dictionary<Document,Border> containers=new Dictionary<Document,Border>();
+        readonly Dictionary<Document,Border> containers=new Dictionary<Document,Border>(),accents=new Dictionary<Document,Border>();readonly Dictionary<Document,Button> closers=new Dictionary<Document,Button>();
         Document[] previousDocuments=new Document[0];
         string[] previousLabels=new string[0];
         internal readonly StackPanel tabs=new StackPanel
@@ -54,7 +56,7 @@ namespace Qingye.UI
                 UpdateSelection();
                 return;
             }
-            previousDocuments=documents;previousLabels=labels;selectors.Clear();containers.Clear();
+            previousDocuments=documents;previousLabels=labels;selectors.Clear();containers.Clear();accents.Clear();closers.Clear();
             tabs.Children.Clear();
             tabsBorder.Visibility=owner.Session.Documents.Count>1?Visibility.Visible:Visibility.Collapsed;
             foreach(var doc in owner.Session.Documents)
@@ -69,21 +71,33 @@ namespace Qingye.UI
                     owner.SelectDocument(doc,null);
                 });
                 select.Content=Theme.FileLabel(doc.Title+(doc.IsDirty?" •":""));
-                select.MinHeight=36;
-                select.MaxWidth=210;
-                select.Padding=new Thickness(10,5,8,5);
+                select.SetResourceReference(FrameworkElement.StyleProperty,"TabButton");
+                select.MinHeight=0;
+                select.Height=34;
+                select.MaxWidth=220;
+                select.Padding=new Thickness(12,0,4,0);
                 select.ToolTip=(doc.Path??"未保存文档")+"\n切换当前编辑栏；右键可指定另一栏";
                 item.Children.Add(select);
                 var close=Theme.Button("\uE8BB","",delegate
                 {
                     owner.CloseTab(doc);
                 });
-                close.Width=26;
-                close.Height=26;
+                close.Width=22;
+                close.Height=22;
+                close.MinHeight=0;
                 close.Padding=new Thickness(0);
+                close.Margin=new Thickness(0,0,6,0);
+                close.VerticalAlignment=VerticalAlignment.Center;
                 close.ToolTip="关闭文件  Ctrl+W";
+                foreach(var glyph in ((StackPanel)close.Content).Children.OfType<IconView>()){glyph.Width=12;glyph.Height=12;}
+                Theme.Tint(close,"MutedBrush");
                 item.Children.Add(close);
-                var container=new Border{Child=item,Margin=new Thickness(3,3,0,0),Padding=new Thickness(2,0,4,1),CornerRadius=new CornerRadius(6,6,0,0),BorderThickness=new Thickness(0,0,0,2)};
+                var accent=new Border{Height=2,VerticalAlignment=VerticalAlignment.Top};accent.SetResourceReference(Border.BackgroundProperty,"AccentBrush");
+                var cell=new Grid();cell.Children.Add(item);cell.Children.Add(accent);
+                var container=new Border{Child=cell,Margin=new Thickness(0,0,0,-1),BorderThickness=new Thickness(1,0,1,0)};
+                accents[doc]=accent;closers[doc]=close;
+                container.MouseEnter+=delegate{close.Opacity=1;close.IsHitTestVisible=true;};
+                container.MouseLeave+=delegate{bool current=doc==owner.Current;close.Opacity=current?1:0;close.IsHitTestVisible=current;};
                 selectors[doc]=select;containers[doc]=container;
                 tabs.Children.Add(container);
                 var menu=new ContextMenu();
@@ -135,11 +149,14 @@ namespace Qingye.UI
                 ));
                 select.ContextMenu=menu;
             }
-            tabs.Children.Add(Theme.Button("\uE710","",delegate
+            var add=Theme.Button("\uE710","",delegate
             {
                 owner.NewDocument(true);
             }
-            ));
+            );
+            add.Width=28;add.Height=28;add.MinHeight=0;add.Margin=new Thickness(4,0,0,0);add.VerticalAlignment=VerticalAlignment.Center;add.ToolTip="新建文件  Ctrl+N";
+            Theme.Tint(add,"MutedBrush");
+            tabs.Children.Add(add);
             UpdateSelection();
         }
         void UpdateSelection()
@@ -148,8 +165,11 @@ namespace Qingye.UI
             {
                 bool selected=pair.Key==owner.Current;
                 pair.Value.SetResourceReference(Border.BackgroundProperty,selected?"SurfaceBrush":"PanelBrush");
-                pair.Value.SetResourceReference(Border.BorderBrushProperty,selected?"AccentBrush":"PanelBrush");
-                selectors[pair.Key].FontWeight=selected?FontWeights.SemiBold:FontWeights.Normal;
+                if(selected)pair.Value.SetResourceReference(Border.BorderBrushProperty,"LineBrush");else pair.Value.BorderBrush=Brushes.Transparent;
+                accents[pair.Key].Visibility=selected?Visibility.Visible:Visibility.Hidden;
+                selectors[pair.Key].Tag=selected?"active":null;
+                selectors[pair.Key].SetResourceReference(Control.ForegroundProperty,selected?"TextBrush":"MutedBrush");
+                if(!pair.Value.IsMouseOver){closers[pair.Key].Opacity=selected?1:0;closers[pair.Key].IsHitTestVisible=selected;}
             }
         }
     }

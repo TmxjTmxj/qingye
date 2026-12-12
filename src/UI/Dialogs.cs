@@ -57,15 +57,15 @@ namespace Qingye.UI
         class WindowHandle:System.Windows.Forms.IWin32Window{public IntPtr Handle{get;private set;}public WindowHandle(IntPtr handle){Handle=handle;}}
         public static CloseChoice ResolveClose(Window owner,IList<Document> docs,Func<Document,bool> save)
         {
-            var dialog=new Window{Title="处理未保存文件",Owner=owner,Width=510,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};Theme.Install(dialog);Theme.Apply(dialog,new Settings());
-            var body=new StackPanel{Margin=new Thickness(24)};dialog.Content=body;
-            body.Children.Add(new TextBlock{Text="这些文件有未保存修改",FontSize=21,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
-            body.Children.Add(new TextBlock{Text="勾选要保存的文件。其余修改将随关闭清除。",Margin=new Thickness(0,0,0,14)});
-            var list=new StackPanel();var checks=new List<CheckBox>();foreach(var doc in docs){var box=new CheckBox{Content=doc.Title,IsChecked=true,Tag=doc};checks.Add(box);list.Children.Add(box);}
+            var dialog=new Window{Title="处理未保存文件",Owner=owner,Width=510,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false};Theme.Install(dialog);var main=owner as MainWindow;Theme.Apply(dialog,main!=null?main.Appearance:new Settings());
+            var body=new StackPanel{Margin=new Thickness(24,22,24,20)};dialog.Content=body;
+            body.Children.Add(new TextBlock{Text="这些文件有未保存的修改",FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,6)});
+            var lead=Theme.Caption("勾选要保存的文件。未勾选的修改会在关闭时丢弃。","MutedBrush",13);lead.Margin=new Thickness(0,0,0,14);body.Children.Add(lead);
+            var list=new StackPanel{Margin=new Thickness(2,0,0,0)};var checks=new List<CheckBox>();foreach(var doc in docs){var box=new CheckBox{Content=doc.Title,IsChecked=true,Tag=doc};checks.Add(box);list.Children.Add(box);}
             body.Children.Add(new ScrollViewer{Content=list,MaxHeight=300,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-            var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,20,0,0)};body.Children.Add(actions);CloseChoice result=CloseChoice.Cancel;
-            actions.Children.Add(Theme.Button(null,"取消",delegate{dialog.Close();}));actions.Children.Add(Theme.Button(null,"全部放弃",delegate{result=CloseChoice.Discard;dialog.Close();}));
-            var commit=Theme.Button(null,"保存选中并关闭",delegate{foreach(var box in checks)if(box.IsChecked==true && !save((Document)box.Tag))return;result=CloseChoice.Discard;dialog.Close();});commit.SetResourceReference(Control.BackgroundProperty,"HoverBrush");actions.Children.Add(commit);dialog.ShowDialog();return result;
+            var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,22,0,0)};body.Children.Add(actions);CloseChoice result=CloseChoice.Cancel;
+            var cancel=Theme.Secondary(Theme.Button(null,"取消",delegate{dialog.Close();}));cancel.IsCancel=true;actions.Children.Add(cancel);var discard=Theme.Secondary(Theme.Button(null,"全部放弃",delegate{result=CloseChoice.Discard;dialog.Close();}));discard.Margin=new Thickness(8,0,0,0);actions.Children.Add(discard);
+            var commit=Theme.Button(null,"保存选中并关闭",delegate{foreach(var box in checks)if(box.IsChecked==true && !save((Document)box.Tag))return;result=CloseChoice.Discard;dialog.Close();});Theme.Primary(commit);commit.Margin=new Thickness(8,0,0,0);commit.IsDefault=true;actions.Children.Add(commit);dialog.ShowDialog();return result;
         }
     }
 }

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Documents;
 using Qingye.Core;
 
 namespace Qingye.UI
@@ -37,26 +38,25 @@ namespace Qingye.UI
             border.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
             Content = border;
 
-            var header = new Grid { Margin = new Thickness(8, 8, 8, 6) };
+            var header = new Grid { Margin = new Thickness(10, 8, 6, 6) };
             header.ColumnDefinitions.Add(new ColumnDefinition());
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var tabs = new UniformGrid { Columns = 2 };
-            var segment = new Border { Child = tabs, CornerRadius = new CornerRadius(6), Padding = new Thickness(3) };
-            segment.SetResourceReference(Border.BackgroundProperty, "HoverBrush");
-            filesTab = Theme.Button("files", "文件", delegate { SetMode(false); });
-            outlineTab = Theme.Button("list-tree", "大纲", delegate { SetMode(true); });
+            var tabs = new StackPanel { Orientation = Orientation.Horizontal };
+            var segment = new Border { Child = tabs };
+            filesTab = Theme.Button(null, "文件", delegate { SetMode(false); });
+            outlineTab = Theme.Button(null, "大纲", delegate { SetMode(true); });
             foreach (var button in new[] { filesTab, outlineTab })
             {
-                button.MinHeight = 30;
-                button.Padding = new Thickness(8, 4, 8, 4);
-                button.FontSize = 12;
+                button.SetResourceReference(FrameworkElement.StyleProperty, "PillButton");
+                button.MinHeight = 26;
+                button.Margin = new Thickness(0, 0, 2, 0);
                 tabs.Children.Add(button);
             }
             Grid.SetColumn(segment, 0);
             header.Children.Add(segment);
             var collapse = Theme.Button("chevron-left", "", delegate { owner.ToggleSidePanel(); });
-            collapse.Width = 28;
-            collapse.Height = 28;
+            collapse.Width = 26;
+            collapse.Height = 26;
             collapse.MinHeight = 0;
             collapse.Padding = new Thickness(0);
             collapse.Margin = new Thickness(4, 0, 0, 0);
@@ -68,7 +68,7 @@ namespace Qingye.UI
             DockPanel.SetDock(header, Dock.Top);
             root.Children.Add(header);
 
-            var filesHeader = new TextBlock { Text = "本次文件", FontSize = 11, Margin = new Thickness(12, 2, 8, 2) };
+            var filesHeader = new TextBlock { Text = "本次文件", FontSize = 12, Margin = new Thickness(14, 6, 8, 4) };
             filesHeader.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
             openFiles.BorderThickness = new Thickness(0);
             openFiles.Background = Brushes.Transparent;
@@ -95,9 +95,10 @@ namespace Qingye.UI
             filesPage.Children.Add(openFiles);
             filesHint.Text = "导入工作区 Ctrl+K 后可在此浏览目录";
             filesHint.FontSize = 12;
+            filesHint.LineHeight = 19;
             filesHint.TextWrapping = TextWrapping.Wrap;
-            filesHint.Margin = new Thickness(12, 4, 10, 10);
-            filesHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+            filesHint.Margin = new Thickness(14, 10, 12, 10);
+            filesHint.SetResourceReference(TextBlock.ForegroundProperty, "FaintBrush");
             Grid.SetRow(filesHint, 2);
             filesPage.Children.Add(filesHint);
             Grid.SetRow(Workspace, 3);
@@ -129,10 +130,7 @@ namespace Qingye.UI
 
         static void ApplyTab(Button button, bool selected)
         {
-            button.SetResourceReference(Control.BackgroundProperty, selected ? "SurfaceBrush" : "HoverBrush");
-            button.SetResourceReference(Control.ForegroundProperty, selected ? "TextBrush" : "MutedBrush");
-            button.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
-            Theme.Tint(button, selected ? "AccentBrush" : "MutedBrush");
+            button.Tag = selected ? "selected" : null;
             AutomationProperties.SetHelpText(button, selected ? "当前面板" : "切换面板");
         }
 
@@ -185,19 +183,15 @@ namespace Qingye.UI
             openFiles.Items.Clear();
             foreach (var doc in owner.Session.Documents)
             {
-                var text = new TextBlock
-                {
-                    Text = doc.Title + (doc.IsDirty ? " •" : ""),
-                    FontSize = 12,
-                    FontWeight = doc == owner.Current ? FontWeights.SemiBold : FontWeights.Normal,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    ToolTip = doc.Path ?? "未保存文档"
-                };
+                var text = Theme.FileLabel(doc.Title + (doc.IsDirty ? " •" : ""));
+                text.ToolTip = doc.Path ?? "未保存文档";
+                if (doc == owner.Current) text.SetResourceReference(TextElement.ForegroundProperty, "AccentBrush");
                 var row = new ListBoxItem
                 {
                     Content = text,
                     Tag = doc,
-                    Padding = new Thickness(12, 4, 8, 4),
+                    FontSize = 12.5,
+                    Padding = new Thickness(8, 5, 8, 5),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch
                 };
                 AutomationProperties.SetName(row, doc.Title);

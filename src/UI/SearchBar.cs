@@ -23,11 +23,11 @@ namespace Qingye.UI
         internal readonly WrapPanel searchStrip;
         internal readonly TextBox query=new TextBox
         {
-            Width=180
+            Width=220,Tag="查找"
         };
         readonly TextBox replacement=new TextBox
         {
-            Width=160
+            Width=220,Tag="替换为"
         };
         readonly CheckBox regexChoice=new CheckBox
         {
@@ -43,7 +43,7 @@ namespace Qingye.UI
         };
         readonly WrapPanel replacementRow=new WrapPanel{Visibility=Visibility.Collapsed};
         readonly CheckBox wholeChoice=new CheckBox{Content="整词"};
-        readonly TextBlock matchCounter=new TextBlock{Text="0/0",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(6,0,6,0),MinWidth=34};
+        readonly TextBlock matchCounter=new TextBlock{Text="0/0",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,10,0),MinWidth=40,FontSize=12};
         readonly System.Windows.Threading.DispatcherTimer countTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};
         int countVersion;ICSharpCode.AvalonEdit.Document.TextDocument countedDocument;
         readonly Popup resultsPopup=new Popup
@@ -61,25 +61,29 @@ namespace Qingye.UI
             HorizontalContentAlignment=HorizontalAlignment.Stretch;
             searchStrip=new WrapPanel
             {
-                Orientation=Orientation.Horizontal,Margin=new Thickness(14,8,14,8),Visibility=Visibility.Collapsed
+                Orientation=Orientation.Horizontal,Margin=new Thickness(12,7,12,7),Visibility=Visibility.Collapsed
             };
             Content=searchStrip;
+            SetResourceReference(BackgroundProperty,"PanelBrush");SetResourceReference(BorderBrushProperty,"LineBrush");BorderThickness=new Thickness(0);
+            matchCounter.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");
+            foreach(var choice in new[]{regexChoice,caseChoice,wholeChoice,workspaceChoice})choice.Margin=new Thickness(12,0,0,0);
+            foreach(var choice in new[]{regexChoice,caseChoice,wholeChoice,workspaceChoice})choice.VerticalAlignment=VerticalAlignment.Center;
             query.ToolTip="查找文本";
             replacement.ToolTip="替换为";
             searchStrip.Children.Add(query);
-            searchStrip.Children.Add(Theme.Button(null,"上一个",delegate
+            searchStrip.Children.Add(Compact(Theme.Button(null,"上一个",delegate
             {
                 Find(false);
             }
-            ));
-            searchStrip.Children.Add(Theme.Button(null,"下一个",delegate
+            )));
+            searchStrip.Children.Add(Compact(Theme.Button(null,"下一个",delegate
             {
                 Find(true);
             }
-            ));
-            replacement.Margin=new Thickness(8,0,0,0);
+            )));
+            replacement.Margin=new Thickness(0,0,6,0);replacementRow.Margin=new Thickness(0,6,0,0);
             replacementRow.Children.Add(replacement);
-            replacementRow.Children.Add(Theme.Button(null,"替换全部",delegate
+            replacementRow.Children.Add(Compact(Theme.Button(null,"替换全部",delegate
             {
                 try
                 {
@@ -91,21 +95,23 @@ namespace Qingye.UI
                     owner.SetNotice(ex.Message);
                 }
             }
-            ));
+            )));
             searchStrip.Children.Add(regexChoice);
             searchStrip.Children.Add(caseChoice);
             searchStrip.Children.Add(wholeChoice);searchStrip.Children.Add(matchCounter);
-            searchStrip.Children.Add(Theme.Button(null,"替换…",()=>replacementRow.Visibility=replacementRow.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible));
+            searchStrip.Children.Add(Compact(Theme.Button(null,"替换…",()=>replacementRow.Visibility=replacementRow.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible)));
             searchStrip.Children.Add(workspaceChoice);searchStrip.Children.Add(replacementRow);workspaceChoice.ToolTip="工作区搜索使用不区分大小写的普通文本；替换仅作用于当前文件";workspaceChoice.Click+=delegate{bool local=workspaceChoice.IsChecked!=true;regexChoice.IsEnabled=caseChoice.IsEnabled=wholeChoice.IsEnabled=local;};
             System.Windows.Automation.AutomationProperties.SetName(matchCounter,"匹配位置与总数");
             countTimer.Tick+=async delegate{countTimer.Stop();int mine=++countVersion;if(workspaceChoice.IsChecked==true){matchCounter.Text="工作区";return;}if(owner.ActiveEditor==null||String.IsNullOrEmpty(query.Text)){matchCounter.Text="0/0";return;}var source=owner.ActiveEditor.Document;var snapshot=source.CreateSnapshot();string value=query.Text;bool regex=regexChoice.IsChecked==true,caseSensitive=caseChoice.IsChecked==true,whole=wholeChoice.IsChecked==true;try{int[] matches=await Task.Run(()=>Expression(value,regex,caseSensitive,whole).Matches(snapshot.Text).Cast<Match>().Take(10001).Select(m=>m.Index).ToArray());if(mine==countVersion&&Object.ReferenceEquals(source,owner.ActiveEditor.Document)){int index=owner.ActiveEditor.SelectionLength>0?Array.IndexOf(matches,owner.ActiveEditor.SelectionStart)+1:0;matchCounter.Text=matches.Length>10000?"10000+":index+"/"+matches.Length;}}catch{if(mine==countVersion)matchCounter.Text="表达式无效";}};
             Action recount=delegate{countVersion++;countTimer.Stop();if(searchStrip.Visibility==Visibility.Visible)countTimer.Start();};query.TextChanged+=delegate{recount();};regexChoice.Click+=delegate{recount();};caseChoice.Click+=delegate{recount();};wholeChoice.Click+=delegate{recount();};
-            searchStrip.Children.Add(Theme.Button("\uE8BB","",ToggleSearch));
+            var closeSearch=Theme.Button("\uE8BB","",ToggleSearch);closeSearch.ToolTip="关闭查找  Esc";closeSearch.Width=28;closeSearch.Height=28;closeSearch.MinHeight=0;closeSearch.Margin=new Thickness(8,0,0,0);Theme.Tint(closeSearch,"MutedBrush");
+            searchStrip.Children.Add(closeSearch);
             resultsList.BorderThickness=new Thickness(0);
             resultsList.Background=owner.TryFindResource("SurfaceBrush") as Brush ?? Brushes.White;
             resultsList.Foreground=owner.TryFindResource("TextBrush") as Brush ?? Brushes.Black;
             resultsList.ItemContainerStyle=ResultStyle();
-            var resultBorder=new Border{Child=resultsList,CornerRadius=new CornerRadius(7),BorderThickness=new Thickness(1),Margin=new Thickness(0,2,0,0)};
+            var resultBorder=new Border{Child=resultsList,CornerRadius=new CornerRadius(8),BorderThickness=new Thickness(1),Margin=new Thickness(0,4,12,16),Padding=new Thickness(4)};
+            resultBorder.Effect=new System.Windows.Media.Effects.DropShadowEffect{BlurRadius=22,ShadowDepth=6,Direction=270,Opacity=.16,Color=Color.FromRgb(16,24,20)};
             resultBorder.Background=owner.TryFindResource("SurfaceBrush") as Brush ?? Brushes.White;
             resultBorder.BorderBrush=owner.TryFindResource("LineBrush") as Brush ?? Brushes.Gray;
             resultsPopup.Child=resultBorder;
@@ -131,6 +137,7 @@ namespace Qingye.UI
         internal void ToggleSearch()
         {
             searchStrip.Visibility=searchStrip.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+            BorderThickness=new Thickness(0,0,0,searchStrip.Visibility==Visibility.Visible?1:0);
             if(searchStrip.Visibility==Visibility.Visible)
             {
                 RefreshContext();
@@ -147,6 +154,7 @@ namespace Qingye.UI
             workspaceChoice.Visibility=owner.WorkspaceRoot==null?Visibility.Collapsed:Visibility.Visible;
             if(owner.WorkspaceRoot==null){workspaceChoice.IsChecked=false;resultsPopup.IsOpen=false;}bool local=workspaceChoice.IsChecked!=true;regexChoice.IsEnabled=caseChoice.IsEnabled=wholeChoice.IsEnabled=local;
         }
+        static Button Compact(Button button){button.SetResourceReference(FrameworkElement.StyleProperty,"SecondaryButton");button.Padding=new Thickness(10,0,10,0);button.Height=30;button.MinHeight=0;button.Margin=new Thickness(6,0,0,0);button.VerticalAlignment=VerticalAlignment.Center;return button;}
         static Style ResultStyle()
         {
             var style=new Style(typeof(ListBoxItem));
@@ -252,14 +260,16 @@ namespace Qingye.UI
             Theme.Apply(dialog,owner.Appearance);
             var content=new StackPanel
             {
-                Margin=new Thickness(18)
+                Margin=new Thickness(20,18,20,18)
             };
+            content.Children.Add(Theme.Caption("行号（共 "+owner.ActiveEditor.Document.LineCount+" 行）","MutedBrush",12));
             var number=new TextBox
             {
-                Text=owner.ActiveEditor.TextArea.Caret.Line.ToString()
+                Text=owner.ActiveEditor.TextArea.Caret.Line.ToString(),Margin=new Thickness(0,6,0,14)
             };
             content.Children.Add(number);
-            content.Children.Add(Theme.Button(null,"跳转",delegate
+            Button jump=null;
+            content.Children.Add(jump=Theme.Primary(Theme.Button(null,"跳转",delegate
             {
                 int line;
                 if(Int32.TryParse(number.Text,out line))
@@ -270,7 +280,8 @@ namespace Qingye.UI
                     dialog.Close();
                 }
             }
-            ));
+            )));
+            jump.HorizontalAlignment=HorizontalAlignment.Right;jump.IsDefault=true;
             dialog.Content=content;
             dialog.Loaded+=delegate
             {

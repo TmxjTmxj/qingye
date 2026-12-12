@@ -22,7 +22,7 @@ namespace Qingye.UI
         {
             var flow = new FlowDocument
             {
-                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
+                FontFamily = Theme.ReadingFont,
                 FontSize = 16,
                 LineHeight = 28,
                 PagePadding = new Thickness(32, 24, 32, 32),
@@ -131,7 +131,7 @@ namespace Qingye.UI
                 }
                 if (name == "pre")
                 {
-                    var paragraph = new W.Paragraph { FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"), FontSize = 14, Padding = new Thickness(16), Margin = new Thickness(0, 8, 0, 16) };
+                    var paragraph = new W.Paragraph { FontFamily = Theme.FlowCodeFont(element.Value.Length), FontSize = 13.5, Padding = new Thickness(16), Margin = new Thickness(0, 8, 0, 16) };
                     paragraph.SetResourceReference(W.TextElement.BackgroundProperty, "CodeBackground");
                     paragraph.Inlines.Add(new W.Run(element.Value));
                     target.Add(paragraph);
@@ -257,7 +257,7 @@ namespace Qingye.UI
                 }
                 if (name == "code" || name == "kbd" || name == "samp")
                 {
-                    var run = new W.Run(element.Value) { FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"), FontSize = 14 };
+                    var run = new W.Run(element.Value) { FontFamily = Theme.FlowCodeFont(element.Value.Length), FontSize = 13.5 };
                     run.SetResourceReference(W.TextElement.BackgroundProperty, "CodeBackground");
                     target.Add(run);
                     continue;

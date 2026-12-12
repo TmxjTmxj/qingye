@@ -13,7 +13,7 @@ namespace Qingye.UI
         {
             Right=settings.TerminalDock=="right"&&width>=820;bool nav=showNavigation&&width>=640;
             navigation.SetVisible(nav);Grid.SetRowSpan(navigation,3);
-            shell.ColumnDefinitions[0].Width=new GridLength(nav?204:0);shell.ColumnDefinitions[1].Width=new GridLength(nav?8:0);
+            shell.ColumnDefinitions[0].Width=new GridLength(nav?232:0);shell.ColumnDefinitions[1].Width=new GridLength(0);
             shell.ColumnDefinitions[2].Width=new GridLength(1,GridUnitType.Star);
             shell.ColumnDefinitions[3].Width=new GridLength(visible&&Right?5:0);
             shell.ColumnDefinitions[4].Width=new GridLength(visible&&Right?Math.Max(240,Math.Min(settings.TerminalSize,width*.46)):0);

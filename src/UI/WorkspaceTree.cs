@@ -51,7 +51,7 @@ namespace Qingye.UI
             Content=border;
             folderTree.Background=Brushes.Transparent;
             folderTree.BorderThickness=new Thickness(0);
-            folderTree.Padding=new Thickness(8,12,6,10);
+            folderTree.Padding=new Thickness(4,2,4,10);folderTree.FontSize=12.5;
             folderTree.SetResourceReference(Control.ForegroundProperty,"TextBrush");
             folderTree.SelectedItemChanged+=delegate
             {
@@ -105,7 +105,7 @@ namespace Qingye.UI
             };
             var item=new TreeViewItem
             {
-                Header=Theme.FileLabel(Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)),true),Tag=state,Padding=new Thickness(4,5,0,5)
+                Header=Theme.FileLabel(Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)),true),Tag=state,Padding=new Thickness(4,4,4,4)
             };
             item.Items.Add(new TreeViewItem
             {
@@ -144,7 +144,7 @@ namespace Qingye.UI
                 foreach(string directory in page.Directories)item.Items.Add(FolderItem(directory));
                 foreach(string file in page.Files)item.Items.Add(new TreeViewItem
                 {
-                    Header=Theme.FileLabel(Path.GetFileName(file)),Tag=file,Padding=new Thickness(4,5,0,5)
+                    Header=Theme.FileLabel(Path.GetFileName(file)),Tag=file,Padding=new Thickness(4,4,4,4)
                 });
                 state.DirectoryOffset+=page.Directories.Length;
                 state.FileOffset+=page.Files.Length;

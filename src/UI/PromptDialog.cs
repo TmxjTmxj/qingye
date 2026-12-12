@@ -21,15 +21,17 @@ namespace Qingye.UI
                 ShowInTaskbar = false
             };
             Theme.Install(dialog);
-            Theme.Apply(dialog, new Settings());
-            var panel = new StackPanel { Margin = new Thickness(20) };
-            panel.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 0, 0, 8) });
+            var main = owner as MainWindow;
+            Theme.Apply(dialog, main != null ? main.Appearance : new Settings());
+            var panel = new StackPanel { Margin = new Thickness(22, 20, 22, 18) };
+            panel.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
             var input = new TextBox { Text = initial ?? "" };
             panel.Children.Add(input);
             var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
             string result = null;
-            actions.Children.Add(Theme.Button(null, "取消", dialog.Close));
-            var confirm = Theme.Button(null, "确定", delegate { result = input.Text; dialog.Close(); });
+            actions.Children.Add(Theme.Secondary(Theme.Button(null, "取消", dialog.Close)));
+            var confirm = Theme.Primary(Theme.Button(null, "确定", delegate { result = input.Text; dialog.Close(); }));
+            confirm.Margin = new Thickness(8, 0, 0, 0);
             actions.Children.Add(confirm);
             panel.Children.Add(actions);
             dialog.Content = panel;

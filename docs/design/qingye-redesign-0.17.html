@@ -1,0 +1,332 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>轻页 · 新界面设计稿</title><style>:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:#E9EBEA;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#1D2320;padding:40px 0 80px}
+.doc-head{width:1240px;margin:0 auto 28px}
+.doc-head h1{font-size:22px;font-weight:600;letter-spacing:.01em}
+.doc-head p{font-size:14px;color:#5F6863;margin-top:6px}
+figure{width:1240px;margin:0 auto 48px}
+figcaption{font-size:13px;color:#5F6863;margin-bottom:10px}
+.win-frame{width:1240px;height:780px;background:var(--surface);color:var(--text);display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.18);box-shadow:0 18px 50px rgba(20,30,25,.16);font-size:13px;position:relative;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default}
+.ic{display:block;flex:none}
+.acc{color:var(--accent)}
+.grow{flex:1}
+
+/* title bar */
+.titlebar{height:44px;flex:none;display:flex;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);padding-left:14px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;margin-right:12px}
+.tb{width:32px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--text)}
+.tb:hover{background:var(--hover)}
+.tb.dd{width:18px;margin-left:-4px;color:var(--muted)}
+
+.titlebar .sb{color:var(--muted)}
+.doc{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1;margin-left:8px;overflow:hidden;white-space:nowrap}
+.dn{font-weight:600;font-size:13px}
+.dn .dot{color:var(--accent);font-size:8px;vertical-align:2px;margin-left:4px}
+.dt{color:var(--muted);font-size:12px}
+.views{display:flex;height:44px;margin-right:6px}
+.vt{padding:0 11px;color:var(--muted);position:relative;height:44px}
+.vt:hover{color:var(--text)}
+.vt.on{color:var(--text);font-weight:600}
+.vt.on::after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:2px;background:var(--accent);border-radius:1px}
+.sep{width:1px;height:18px;background:var(--line);margin:0 6px;flex:none}
+.tools{display:flex;align-items:center}
+.win{display:flex;margin-left:8px}
+.win button{width:46px;height:44px;display:grid;place-items:center;color:var(--text)}
+.win button:hover{background:var(--hover)}
+.win .x:hover{background:#C42B1C;color:#fff}
+
+/* tabs */
+.tabs{height:36px;flex:none;display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line);padding-left:6px}
+.tab{display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;color:var(--muted);position:relative;max-width:220px}
+.tab .cx{opacity:.0;color:var(--muted)}
+.tab:hover .cx,.tab.on .cx{opacity:.9}
+.tab.on{background:var(--surface);color:var(--text);box-shadow:1px 0 0 var(--line),-1px 0 0 var(--line)}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--surface)}
+.tab.on::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent)}
+.tabs .add{align-self:center;color:var(--muted);margin-left:2px}
+
+/* work */
+.work{flex:1;display:flex;min-height:0;position:relative}
+.side{width:220px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:8px 8px}
+.stabs{display:flex;align-items:center;gap:2px;margin-bottom:8px;padding-left:2px}
+.st{padding:6px 8px;color:var(--muted);border-radius:5px;font-size:12.5px}
+.st.on{color:var(--text);font-weight:600;background:var(--hover)}
+.ol{padding:5px 8px;border-radius:5px;font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol.l1{font-weight:600}
+.ol.l2{padding-left:20px}
+.ol.l3{padding-left:32px;color:var(--muted)}
+.ol.on{background:var(--soft);color:var(--accent)}
+.page{flex:1;background:var(--surface);overflow:hidden;min-width:0}
+
+/* reader */
+.reader{padding:30px 24px;font-size:16px;line-height:28px}
+.reader h1{font-size:28px;line-height:36px;font-weight:600;margin:0 0 14px}
+.reader h2{font-size:21px;line-height:30px;font-weight:600;margin:30px 0 10px}
+.reader h3{font-size:17px;line-height:26px;font-weight:600;margin:24px 0 8px}
+.reader p{margin:0 0 14px;max-width:none}
+.reader blockquote{border-left:2px solid var(--faint);padding-left:16px;color:var(--muted);margin:6px 0 18px}
+.reader table{border-collapse:collapse;font-size:14px;line-height:22px;margin:6px 0 20px}
+.reader th{text-align:left;font-weight:600;background:var(--panel);padding:8px 14px;border-bottom:1px solid var(--line)}
+.reader td{padding:8px 14px;border-bottom:1px solid var(--line)}
+.reader code{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:13.5px;background:var(--code);padding:1px 5px;border-radius:4px}
+.reader pre{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:13.5px;line-height:22px;background:var(--code);padding:14px 16px;border-radius:6px;margin:6px 0 20px}
+
+/* code */
+.code{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:14px;line-height:22px;padding:14px 0}
+.cl{display:flex}
+.cl.hl{background:var(--line-hl)}
+.ln{width:52px;text-align:right;padding-right:18px;color:var(--faint);flex:none}
+.cx{white-space:pre}
+.kw{color:var(--kw)}.st{}.cl .st{color:var(--st)}.nu{color:var(--nu)}.cm{color:var(--cm)}.at{color:var(--at)}
+
+/* footer */
+.footer{height:28px;flex:none;display:flex;align-items:center;gap:4px;background:var(--panel);border-top:1px solid var(--line);padding:0 12px;font-size:12px;color:var(--muted)}
+.crumb{margin-right:12px}
+.meta{margin-right:10px}
+.fb{padding:2px 7px;border-radius:4px;font-size:12px;color:var(--muted)}
+.fb:hover{background:var(--hover);color:var(--text)}
+.promise{display:flex;align-items:center;gap:6px;margin-left:10px}
+.ring{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--accent)}
+
+/* empty */
+.empty{padding:96px 64px}
+.eh{font-size:22px;font-weight:600;margin-bottom:22px}
+.keys{display:grid;grid-template-columns:max-content max-content;gap:10px 14px;align-items:center;font-size:14px}
+kbd{font-family:"Segoe UI","Microsoft YaHei UI",system-ui;font-size:12px;padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;color:var(--text);background:var(--surface);justify-self:start}
+.keys span{color:var(--muted)}
+.en{margin-top:28px;font-size:13px;color:var(--faint)}
+
+/* palette */
+.scrim{position:absolute;inset:0;display:flex;justify-content:center;padding-top:28px}
+.palette{width:560px;height:max-content;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(15,25,20,.18),0 2px 6px rgba(15,25,20,.08);overflow:hidden}
+.pq{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-bottom:1px solid var(--line);color:var(--muted)}
+.pq input{flex:1;border:0;outline:0;font:inherit;font-size:15px;color:var(--text);background:none}
+.pl{padding:6px}
+.pr{display:flex;align-items:baseline;justify-content:space-between;padding:9px 10px;border-radius:6px}
+.pr.on{background:var(--soft)}
+.pt{font-size:13.5px}
+.pr.on .pt{color:var(--accent);font-weight:600}
+.pd{font-size:12px;color:var(--muted)}
+.pf{display:flex;gap:16px;padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pf kbd{padding:0 5px;margin-right:3px;font-size:11px}
+</style><body><header class="doc-head"><h1>轻页 新界面</h1><p>新界面效果图，配色与字号和程序实现一致。</p></header><figure><figcaption>素白 · Markdown 排版阅读，大纲侧栏</figcaption><div class="win-frame" style="--surface:#FFFFFF;--panel:#F5F6F4;--hover:#ECEEEB;--line:#E4E7E3;--text:#1D2320;--muted:#5F6863;--faint:#7A837E;--accent:#2B6A55;--soft:#E8F0EC;--code:#F3F5F3;--sel:rgba(43,106,85,.18);--line-hl:#F6F8F6;--kw:#3E55A0;--st:#2F7048;--nu:#9A4F1F;--cm:#6A736E;--at:#7A4E8E"><div class="titlebar">
+ <div class="brand"><svg class="ic acc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" />
+  <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" />
+</svg><span>轻页</span></div>
+ <button class="tb sb"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</svg></button>
+ <div class="doc"><span class="dn">usage.md</span><span class="dt">Markdown</span></div>
+ <div class="views"><button class="vt on">阅读</button><button class="vt">源码</button><button class="vt">对照</button><button class="vt">编辑</button></div>
+ <button class="tb" title="使用系统关联软件打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></button>
+ <i class="sep"></i>
+ <div class="tools"><button class="tb" title="新建"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" />
+</svg></button><button class="tb" title="打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</svg></button><button class="tb" title="导入"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
+  <path d="M2 13h10" />
+  <path d="m9 16 3-3-3-3" />
+</svg></button><i class="sep"></i><button class="tb" title="保存"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+</svg></button><button class="tb dd" title="另存、导出与打印"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 9 6 6 6-6"/>
+</svg></button><i class="sep"></i><button class="tb" title="搜索"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg></button><button class="tb" title="外观与布局"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg></button><i class="sep"></i><button class="tb" title="终端"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6M13 18h7"/></svg></button><button class="tb" title="命令"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+</svg></button></div>
+ <div class="win"><button><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+</svg></button><button><svg class="ic " width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg></button><button class="x"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></button></div>
+</div><div class="tabs"><div class="tab on"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg><span>usage.md</span><svg class="ic cx" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></div><div class="tab"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg><span>README.md</span><svg class="ic cx" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></div><div class="tab"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+  <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+</svg><span>settings.json</span><svg class="ic cx" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></div><button class="tb add"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></button></div><div class="work"><div class="side"><div class="stabs"><button class="st">文件</button><button class="st on">大纲</button><span class="grow"></span><button class="tb"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m15 18-6-6 6-6"/>
+</svg></button></div><div class="ol l1 on">轻页</div><div class="ol l2">按文件类型阅读</div><div class="ol l3">常用操作</div><div class="ol l2">开始使用</div><div class="ol l2">从源码构建</div><div class="ol l2">文档与许可</div></div><div class="page reader"><h1>轻页</h1>
+<p>一个用于 Windows 的轻量文件阅读与简单文本编辑器。打开即用，默认只看一份文件；需要更多内容时再手动导入，关闭窗口后不留下文件列表。</p>
+<h2>按文件类型阅读</h2>
+<p>Markdown 原生排版、JSON / XML 结构视图、CSV 与 XLSX 表格、DOCX / PPTX 基础阅读、EPUB 章节与图片预览。普通阅读不启动网页进程，也不常驻后台服务。</p>
+<blockquote>最近文件、阅读位置与草稿恢复分别可选，默认全部关闭。</blockquote>
+<h3>常用操作</h3>
+<table><tr><th>操作</th><th>快捷键</th></tr><tr><td>打开 / 导入多个文件</td><td><code>Ctrl+O</code> / <code>Ctrl+Shift+O</code></td></tr><tr><td>快速打开 / 命令面板</td><td><code>Ctrl+P</code> / <code>Ctrl+Shift+P</code></td></tr><tr><td>阅读与源码切换</td><td><code>Ctrl+E</code></td></tr></table>
+<pre>powershell -File scripts/build.ps1
+powershell -File scripts/test.ps1</pre>
+<p>需要 Windows x64 与 .NET Framework 4.8。网页、PDF 预览及集成终端按需启用系统 WebView2。</p></div></div><div class="footer"><span class="crumb">本次阅读 › usage.md</span><span class="meta">14.1 KB</span><span class="grow"></span><button class="fb">可编辑</button><button class="fb">UTF-8 BOM</button><button class="fb">CRLF</button><span class="promise"><i class="ring"></i>关闭即清空</span></div></div></figure><figure><figcaption>夜间 · Python 源码编辑</figcaption><div class="win-frame" style="--surface:#1D2022;--panel:#161819;--hover:#2A2E31;--line:#2D3134;--text:#E2E5E3;--muted:#9AA19D;--faint:#7D8581;--accent:#83C4AB;--soft:#24342E;--code:#25292B;--sel:rgba(131,196,171,.22);--line-hl:#23272A;--kw:#9EB0F0;--st:#8CCB9E;--nu:#E3A774;--cm:#8D9692;--at:#CDA2E0"><div class="titlebar">
+ <div class="brand"><svg class="ic acc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" />
+  <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" />
+</svg><span>轻页</span></div>
+ <button class="tb sb"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</svg></button>
+ <div class="doc"><span class="dn">server.py <b class="dot">●</b></span><span class="dt">Python</span></div>
+ <div class="views"><button class="vt">阅读</button><button class="vt on">源码</button><button class="vt">对照</button><button class="vt">编辑</button></div>
+ <button class="tb" title="使用系统关联软件打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></button>
+ <i class="sep"></i>
+ <div class="tools"><button class="tb" title="新建"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" />
+</svg></button><button class="tb" title="打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</svg></button><button class="tb" title="导入"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
+  <path d="M2 13h10" />
+  <path d="m9 16 3-3-3-3" />
+</svg></button><i class="sep"></i><button class="tb" title="保存"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+</svg></button><button class="tb dd" title="另存、导出与打印"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 9 6 6 6-6"/>
+</svg></button><i class="sep"></i><button class="tb" title="搜索"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg></button><button class="tb" title="外观与布局"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg></button><i class="sep"></i><button class="tb" title="终端"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6M13 18h7"/></svg></button><button class="tb" title="命令"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+</svg></button></div>
+ <div class="win"><button><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+</svg></button><button><svg class="ic " width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg></button><button class="x"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></button></div>
+</div><div class="work"><div class="page"><div class="code"><div class="cl"><span class="ln">1</span><span class="cx"><span class="cm">"""可在第二栏阅读的后端代码。轻页不会自动运行它。"""</span></span></div><div class="cl"><span class="ln">2</span><span class="cx"><span class="kw">from</span> http.server <span class="kw">import</span> SimpleHTTPRequestHandler, HTTPServer</span></div><div class="cl"><span class="ln">3</span><span class="cx">&nbsp;</span></div><div class="cl"><span class="ln">4</span><span class="cx">&nbsp;</span></div><div class="cl"><span class="ln">5</span><span class="cx"><span class="kw">class</span> <span class="at">PreviewHandler</span>(SimpleHTTPRequestHandler):</span></div><div class="cl"><span class="ln">6</span><span class="cx">    <span class="kw">def</span> end_headers(self):</span></div><div class="cl"><span class="ln">7</span><span class="cx">        self.send_header(<span class="st">"Cache-Control"</span>, <span class="st">"no-store"</span>)</span></div><div class="cl"><span class="ln">8</span><span class="cx">        super().end_headers()</span></div><div class="cl"><span class="ln">9</span><span class="cx">&nbsp;</span></div><div class="cl"><span class="ln">10</span><span class="cx">&nbsp;</span></div><div class="cl"><span class="ln">11</span><span class="cx"><span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:</span></div><div class="cl hl"><span class="ln">12</span><span class="cx">    server = HTTPServer((<span class="st">"127.0.0.1"</span>, <span class="nu">8000</span>), PreviewHandler)</span></div><div class="cl"><span class="ln">13</span><span class="cx">    <span class="kw">print</span>(<span class="st">"本机服务：http://localhost:8000"</span>)</span></div><div class="cl"><span class="ln">14</span><span class="cx">    server.serve_forever()</span></div><div class="cl"><span class="ln">15</span><span class="cx">&nbsp;</span></div></div></div></div><div class="footer"><span class="crumb">本次阅读 › server.py</span><span class="meta">465 B</span><span class="grow"></span><span class="meta">行 12，列 41</span><button class="fb">可编辑</button><button class="fb">UTF-8</button><button class="fb">LF</button><span class="promise"><i class="ring"></i>关闭即清空</span></div></div></figure><figure><figcaption>空白文档 · 命令面板</figcaption><div class="win-frame" style="--surface:#FFFFFF;--panel:#F5F6F4;--hover:#ECEEEB;--line:#E4E7E3;--text:#1D2320;--muted:#5F6863;--faint:#7A837E;--accent:#2B6A55;--soft:#E8F0EC;--code:#F3F5F3;--sel:rgba(43,106,85,.18);--line-hl:#F6F8F6;--kw:#3E55A0;--st:#2F7048;--nu:#9A4F1F;--cm:#6A736E;--at:#7A4E8E"><div class="titlebar">
+ <div class="brand"><svg class="ic acc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" />
+  <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" />
+</svg><span>轻页</span></div>
+ <button class="tb sb"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</svg></button>
+ <div class="doc"><span class="dn">未命名.txt</span><span class="dt">纯文本</span></div>
+ <div class="views"><button class="vt">阅读</button><button class="vt on">源码</button><button class="vt">对照</button><button class="vt">编辑</button></div>
+ <button class="tb" title="使用系统关联软件打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></button>
+ <i class="sep"></i>
+ <div class="tools"><button class="tb" title="新建"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" />
+</svg></button><button class="tb" title="打开"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</svg></button><button class="tb" title="导入"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
+  <path d="M2 13h10" />
+  <path d="m9 16 3-3-3-3" />
+</svg></button><i class="sep"></i><button class="tb" title="保存"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+</svg></button><button class="tb dd" title="另存、导出与打印"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 9 6 6 6-6"/>
+</svg></button><i class="sep"></i><button class="tb" title="搜索"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg></button><button class="tb" title="外观与布局"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg></button><i class="sep"></i><button class="tb" title="终端"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6M13 18h7"/></svg></button><button class="tb" title="命令"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+</svg></button></div>
+ <div class="win"><button><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+</svg></button><button><svg class="ic " width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg></button><button class="x"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></button></div>
+</div><div class="work"><div class="page"><div class="empty"><div class="eh">打开一份文件，或直接开始输入</div>
+<div class="keys"><kbd>Ctrl+O</kbd><span>打开文件</span><kbd>Ctrl+P</kbd><span>快速打开</span><kbd>Ctrl+Shift+P</kbd><span>全部命令</span></div>
+<div class="en">也可以把文件直接拖进窗口。关闭窗口后，本次打开的文件列表不会保留。</div></div></div><div class="scrim"><div class="palette"><div class="pq"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg><input value="导出" readonly><kbd>Esc</kbd></div><div class="pl">
+<div class="pr on"><span class="pt">导出为其他格式</span><span class="pd">DOCX / XLSX / CSV / HTML / TXT</span></div>
+<div class="pr"><span class="pt">导出 PDF</span><span class="pd">保存为 PDF 副本</span></div>
+<div class="pr"><span class="pt">另存为</span><span class="pd">Ctrl+Shift+S</span></div>
+<div class="pr"><span class="pt">打印当前阅读内容</span><span class="pd">Ctrl+Alt+P</span></div></div>
+<div class="pf"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 执行</span><span><kbd>Esc</kbd> 关闭</span></div></div></div></div><div class="footer"><span class="crumb">本次阅读 › 未命名.txt</span><span class="meta">直接输入或打开文件</span><span class="grow"></span><span class="meta">行 1，列 1</span><button class="fb">UTF-8</button><button class="fb">CRLF</button><span class="promise"><i class="ring"></i>关闭即清空</span></div></div></figure></body></html>
